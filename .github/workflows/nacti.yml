@@ -1,0 +1,21 @@
+name: Nacti hladiny
+on:
+  schedule:
+    - cron: "11 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: nacti
+jobs:
+  nacti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 vltava.py vltava.json
+      - name: Uloz zmenu
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vltava.json
+          git diff --cached --quiet || (git commit -m "Hladiny $(date -u +%F\ %H:%M) UTC" && git push)
